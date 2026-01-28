@@ -1,0 +1,59 @@
+<!-- app/templates/add_option.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Add Options for Survey #{{ survey_id }}</h2>
+
+<h3>Current Options:</h3>
+{% if options %}
+<ul>
+    {% for option in options %}
+    <li>{{ loop.index }}. {{ option[1] }}</li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>No options added yet.</p>
+{% endif %}
+
+<h3>Add New Option</h3>
+<form method="post">
+    <div style="margin-bottom: 15px;">
+        <label for="description" style="display: block; margin-bottom: 5px;">Option Description:</label>
+        <input type="text" id="description" name="description" required
+               style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;" />
+    </div>
+    <input type="hidden" id="survey_id" name="survey_id" value="{{ survey_id }}">
+
+    <div style="display: flex; gap: 10px;">
+        <button type="submit" style="padding: 10px 20px; background-color: #4CAF50; color: white;
+                border: none; border-radius: 4px; cursor: pointer;">
+            Add Option
+        </button>
+
+        {% if options|length >= 2 %}
+        <a href="{{ url_for('index') }}"
+           style="padding: 10px 20px; background-color: #2196F3; color: white; text-decoration: none;
+                  border-radius: 4px; display: inline-block;">
+            ✓ Finish & Go to Surveys
+        </a>
+        {% endif %}
+    </div>
+</form>
+
+{% if options|length >= 2 %}
+<div style="margin-top: 20px; padding: 15px; background-color: #e8f5e9; border-radius: 4px;">
+    <p>✅ You have added at least 2 options. You can:</p>
+    <ul>
+        <li>Add more options if needed</li>
+        <li>Click "✓ Finish & Go to Surveys" to complete survey creation</li>
+        <li>Or continue adding options</li>
+    </ul>
+</div>
+{% else %}
+<div style="margin-top: 20px; padding: 15px; background-color: #fff3cd; border-radius: 4px;">
+    <p>⚠️ You need to add at least 2 options before finishing.</p>
+    <p>Options added: {{ options|length }}/2</p>
+</div>
+{% endif %}
+
+{% endblock %}

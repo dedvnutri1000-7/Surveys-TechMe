@@ -1,0 +1,137 @@
+<!-- app/templates/surveys.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <div>
+            <h1 style="margin: 0; color: #333;">
+                <i class="fas fa-poll-h"></i> All Surveys
+            </h1>
+            <p style="color: #666; margin-top: 8px;">
+                {{ all_surveys|length }} survey{% if all_surveys|length != 1 %}s{% endif %} available
+            </p>
+        </div>
+
+        <a href="{{ url_for('create_survey') }}" class="btn" style="padding: 12px 30px;">
+            <i class="fas fa-plus-circle"></i> New Survey
+        </a>
+    </div>
+
+    {% if all_surveys %}
+    <div class="survey-container">
+        {% for survey in all_surveys %}
+        <div class="survey-card" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+            <!-- Индикатор активности (если опрос новый) -->
+            {% if survey[4] and (now - survey[4]).days < 1 %}
+            <div class="activity-indicator"></div>
+            {% endif %}
+
+            <div class="survey-card-header">
+                <div style="flex: 1;">
+                    <h2 class="survey-title">{{ survey[1] }}</h2>
+
+                    <div class="survey-meta-info">
+                        <div class="meta-item">
+                            <i class="fas fa-user"></i>
+                            <span>
+                                {% if survey[6] %}
+                                    {{ survey[6] }}
+                                {% else %}
+                                    Anonymous Creator
+                                {% endif %}
+                            </span>
+                        </div>
+
+                        <div class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span>
+                                {{ survey[4].strftime('%b %d, %Y') if survey[4] }}
+                            </span>
+                        </div>
+
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>
+                                {{ survey[4].strftime('%H:%M') if survey[4] }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="survey-status">
+                    {% if survey[5] %}
+                        <i class="fas fa-user-secret"></i> Anonymous
+                    {% else %}
+                        <i class="fas fa-users"></i> Public
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if survey[2] %}
+            <div class="survey-description">
+                <i class="fas fa-align-left" style="margin-right: 8px; color: #4CAF50;"></i>
+                {{ survey[2] }}
+            </div>
+            {% endif %}
+
+
+
+            <!-- Кнопки действий -->
+            <div class="survey-actions">
+                <a href="{{ url_for('get_survey', survey_id=survey[0]) }}"
+                   class="btn btn-primary"
+                   style="flex: 1;">
+                    <i class="fas fa-vote-yea"></i> Vote Now
+                </a>
+
+                <a href="{{ url_for('get_votes_for_survey', survey_id=survey[0]) }}"
+                   class="btn btn-secondary"
+                   style="flex: 1;">
+                    <i class="fas fa-chart-bar"></i> View Results
+                </a>
+
+                {% if session.user_id == survey[3] %}
+                <div style="display: flex; gap: 10px;">
+                    <a href="{{ url_for('add_option', survey_id=survey[0]) }}"
+                       class="btn"
+                       style="background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);">
+                        <i class="fas fa-plus"></i> Add Options
+                    </a>
+
+                    <form method="post"
+                          action="{{ url_for('delete_survey', survey_id=survey[0]) }}"
+                          onsubmit="return confirmDelete('Are you sure you want to delete this survey?')"
+                          style="margin: 0;">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div style="text-align: center; padding: 60px 20px;">
+        <div style="font-size: 80px; color: #e0e0e0; margin-bottom: 20px;">
+            <i class="fas fa-clipboard-list"></i>
+        </div>
+        <h3 style="color: #666; margin-bottom: 15px;">No surveys yet</h3>
+        <p style="color: #888; max-width: 400px; margin: 0 auto 30px;">
+            Create the first survey and start collecting opinions!
+        </p>
+        <a href="{{ url_for('create_survey') }}" class="btn" style="padding: 15px 40px;">
+            <i class="fas fa-plus-circle"></i> Create Your First Survey
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Добавьте скрипт для получения текущего времени -->
+<script>
+    const now = new Date();
+</script>
+{% endblock %}

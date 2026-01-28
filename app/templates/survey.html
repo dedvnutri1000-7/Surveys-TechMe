@@ -1,0 +1,188 @@
+<!-- В survey.html добавьте этот контейнер вместо текущего -->
+{% block content %}
+<div class="survey-detail-container">
+    <div class="survey-card" style="max-width: 800px; margin: 0 auto;">
+        <!-- Заголовок опроса -->
+        <div class="survey-card-header">
+            <div>
+                <h1 class="survey-title">{{ survey[1] }}</h1>
+                <div class="survey-meta-info">
+                    <div class="meta-item">
+                        <i class="fas fa-user"></i>
+                        <span>Created by: {{ survey[6] if survey[6] else 'Anonymous' }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-calendar"></i>
+                        <span>{{ survey[4].strftime('%B %d, %Y at %H:%M') if survey[4] }}</span>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-{% if survey[5] %}user-secret{% else %}globe{% endif %}"></i>
+                        <span>{{ 'Anonymous voting' if survey[5] else 'Public voting' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="survey-status" style="font-size: 1em;">
+                {% if is_voted %}
+                    <i class="fas fa-check-circle"></i> Voted
+                {% else %}
+                    <i class="fas fa-exclamation-circle"></i> Not Voted
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Описание опроса -->
+        {% if survey[2] %}
+        <div class="survey-description">
+            <h3 style="margin-top: 0; color: #2c3e50;">
+                <i class="fas fa-info-circle"></i> Description
+            </h3>
+            <p style="margin: 0;">{{ survey[2] }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Основной контент (голосование или просмотр) -->
+        <div style="margin: 30px 0;">
+    {% if not is_voted and session.user_id != survey[3] %}
+        <!-- Форма голосования -->
+        <div class="voting-section">
+            <h3 style="margin-bottom: 20px; color: #333;">
+                <i class="fas fa-vote-yea"></i> Cast Your Vote
+            </h3>
+
+            <form method="post" action="/submit_vote">
+                <input type="hidden" name="survey_id" value="{{ survey[0] }}" />
+
+                <div style="margin-bottom: 25px; color: #666;">
+                    <i class="fas fa-info-circle"></i>
+                    Select one or more options (multiple choice allowed)
+                </div>
+
+                {% for option in options %}
+                <div class="checkbox-group"
+                     style="padding: 15px; margin-bottom: 12px;
+                            background: #f8f9fa; border-radius: 8px;
+                            border-left: 4px solid #4CAF50;">
+                    <label style="display: flex; align-items: center; cursor: pointer;">
+                        <input type="checkbox" name="options" value="{{ option[0] }}"
+                               style="margin-right: 12px; transform: scale(1.3);">
+                        <div>
+                            <span style="font-size: 16px; color: #333; font-weight: 500;">
+                                {{ option[1] }}
+                            </span>
+                        </div>
+                    </label>
+                </div>
+                {% endfor %}
+
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn" style="padding: 15px 40px; font-size: 16px;">
+                        <i class="fas fa-paper-plane"></i> Submit Vote
+                    </button>
+
+                    <a href="{{ url_for('get_votes_for_survey', survey_id=survey[0]) }}"
+                       class="btn btn-secondary"
+                       style="margin-left: 15px; padding: 15px 40px;">
+                        <i class="fas fa-chart-bar"></i> View Results First
+                    </a>
+                </div>
+            </form>
+        </div>
+    {% else %}
+        <div class="options-section">
+            <h3 style="margin-bottom: 20px; color: #333;">
+                <i class="fas fa-list-ul"></i> Available Options
+            </h3>
+
+            <ul style="list-style: none; padding: 0;">
+                {% for option in options %}
+                <li style="padding: 15px; margin-bottom: 10px;
+                           background: #f8f9fa; border-radius: 8px;
+                           border-left: 4px solid #2196F3;
+                           display: flex; align-items: center;">
+                    <span style="background: #2196F3; color: white;
+                                 width: 30px; height: 30px;
+                                 border-radius: 50%; display: flex;
+                                 align-items: center; justify-content: center;
+                                 margin-right: 15px; font-weight: bold;">
+                        {{ loop.index }}
+                    </span>
+                    <span style="font-size: 16px; color: #333;">{{ option[1] }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+</div>
+        <style>
+    .survey-actions {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        margin-top: 40px;
+        padding-top: 25px;
+        border-top: 1px solid #eee;
+        justify-content: center;
+    }
+
+    .survey-actions .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        font-size: 15px;
+        border: none;
+        cursor: pointer;
+        min-width: 160px;
+        justify-content: center;
+    }
+
+    .survey-actions .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .btn {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .btn:hover {
+        background-color: #45a049;
+    }
+
+    .btn-secondary {
+        background-color: #2196F3;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background-color: #0b7dda;
+    }
+</style>
+
+
+        <div class="survey-actions">
+            <a href="{{ url_for('get_votes_for_survey', survey_id=survey[0]) }}"
+               class="btn btn-secondary">
+                <i class="fas fa-chart-bar"></i> View Results
+            </a>
+
+            {% if session.user_id == survey[3] %}
+            <a href="{{ url_for('add_option', survey_id=survey[0]) }}"
+               class="btn">
+                <i class="fas fa-plus"></i> Add More Options
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('index') }}" class="btn">
+                <i class="fas fa-arrow-left"></i> Back to Surveys
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
